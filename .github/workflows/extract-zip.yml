@@ -1,0 +1,31 @@
+name: Extract ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          unzip -o "In-story-Business-Story-Pack.zip" 'config/*' 'scripts/*' 'src/*'
+
+      - name: Save extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add config scripts src
+          if git diff --cached --quiet; then
+            echo "No changes needed"
+          else
+            git commit -m "Upgrade In-story Business Story Engine"
+            git push
+          fi
