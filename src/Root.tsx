@@ -7,7 +7,7 @@ import type { VideoProps } from "./types";
 // Real renders receive their props from scripts/lib/render.ts.
 const defaultProps: VideoProps = {
   title: "Preview",
-  hookText: "KYUN HOTA HAI?", hookSmall: "HICHKI", badgeText: "SACH YA MYTH?", handle: "@your.channel",
+  hookText: "KYUN HOTA HAI?", hookSmall: "HICHKI", badgeText: "SACH YA MYTH?", handle: "In-story",
   ctaText: "Follow karo",
   characters: [
     { id: "A", name: "Pinky", skin: "#e8b48a", hair: "#2b1b17", hairStyle: "long", shirt: "#ff7aa8", pants: "#3f4a8a", outfit: "kurta", accessory: "bindi", voice: "female" },

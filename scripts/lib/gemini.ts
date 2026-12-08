@@ -1,13 +1,13 @@
 import {
   ACCESSORIES, ACTIONS, BACKGROUNDS, CAMERAS, EMOTIONS, HAIR_STYLES, MUSIC_MOODS, OUTFITS, PROPS,
-  SFX, SLOTS, TINTS, TRANSITIONS, VOICE_KINDS,
+  SFX, SLOTS, SHOTS, TINTS, TRANSITIONS, VOICE_KINDS,
 } from "../../src/types";
 import type { Story } from "../../src/types";
 import { env } from "./config";
 import type { Config } from "./config";
 import { HttpError, fetchJson, retry } from "./retry";
 import { errMsg, log } from "./logger";
-import { normalizeStory } from "./schema";
+import { normalizeStory, validateVisualStory } from "./schema";
 import { findDuplicate } from "./history";
 import type { History } from "./history";
 import type { Signal } from "./trends";
@@ -28,7 +28,7 @@ async function generateOnce(model: string, system: string, user: string, tempera
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
       contents: [{ role: "user", parts: [{ text: user }] }],
-      generationConfig: { temperature, responseMimeType: "application/json", maxOutputTokens: 16384 },
+      generationConfig: { temperature, responseMimeType: "application/json", maxOutputTokens: 16384, responseSchema: { type: "OBJECT", required: ["title", "characters", "scenes"], properties: { title: {type:"STRING"}, characters: {type:"ARRAY", items:{type:"OBJECT", properties:{id:{type:"STRING"},name:{type:"STRING"},skin:{type:"STRING"},hair:{type:"STRING"},hair_style:{type:"STRING"},shirt:{type:"STRING"},pants:{type:"STRING"},outfit:{type:"STRING"},accessory:{type:"STRING"},voice:{type:"STRING"}}}}, scenes:{type:"ARRAY", minItems:8,maxItems:12,items:{type:"OBJECT",required:["words","bg","shot","visual","characters","props","speaker"],properties:{shot:{type:"STRING",enum:[...SHOTS]},visual:{type:"STRING"},words:{type:"ARRAY",items:{type:"OBJECT",required:["hi","rom"],properties:{hi:{type:"STRING"},rom:{type:"STRING"}}}},bg:{type:"STRING"},tint:{type:"STRING"},camera:{type:"STRING"},transition:{type:"STRING"},speaker:{type:"STRING"},tag:{type:"STRING"},characters:{type:"ARRAY",items:{type:"OBJECT",properties:{id:{type:"STRING"},slot:{type:"STRING"},emotion:{type:"STRING"},action:{type:"STRING"},next_action:{type:"STRING"},action_word:{type:"INTEGER"},next_emotion:{type:"STRING"},held_prop:{type:"STRING"},speaking:{type:"BOOLEAN"}}}},props:{type:"ARRAY",items:{type:"OBJECT",properties:{icon:{type:"STRING"},word_index:{type:"INTEGER"},slot:{type:"STRING"}}}},sfx:{type:"ARRAY",items:{type:"OBJECT",properties:{name:{type:"STRING"},word_index:{type:"INTEGER"}}}}}}}, ...Object.fromEntries(["youtube_title","hook_text","hook_small","badge_text","description","topic_key","topic_summary","category","fact_note","cta_text","music_mood"].map(k=>[k,{type:"STRING"}])), hashtags:{type:"ARRAY",items:{type:"STRING"}} } } },
     }),
   });
   if (data.promptFeedback?.blockReason) throw new Error(`Gemini blocked the prompt: ${data.promptFeedback.blockReason}`);
@@ -141,6 +141,7 @@ const CATEGORY_BRIEF: Record<string, string> = {
   daily_science: 'an "X kyun hota hai?" explainer about an everyday object or phenomenon (why ice cream hurts teeth, why phone gets hot, why rain smells…)',
   myth_or_fact: 'a popular everyday belief tested as "Sach ya Myth?" with a clear, well-established verdict',
   psychology: 'a well-known psychology effect explained as an everyday "kyun?" question',
+  problem_solving: "a surprising real-world problem, inconvenience or engineering-style issue solved by a simple, clever, family-friendly idea; present it as a mini-story with a satisfying reveal",
   comedy: "funny situational comedy with a character-driven punchline and an absurd but relatable escalation",
   business_secrets: "a surprising but TRUE and widely documented business / pricing / marketing trick explained through a small story (no accusations against named companies)",
   science: "a well-established science fact or 'why does this happen' explained with humour and a vivid comparison",
@@ -165,7 +166,7 @@ function buildPrompts(req: StoryRequest, category: string) {
   const seeds = SEEDS.filter((s) => s.category === category).sort(() => Math.random() - 0.5).slice(0, 4);
 
   const system = `You are the head writer of a viral Hindi cartoon-story channel for YouTube Shorts and Instagram Reels.
-You write ORIGINAL, family-friendly short science explainers ("... kyun hota hai?") that sound like a friendly Indian storyteller — natural spoken Hindi with common English words mixed in, the way people really talk.
+You are also a storyboard director. Write ORIGINAL, family-friendly visual mini-movies, not lectures. Natural Hindi with common English words, dramatic timing, authentic Indian humour and dialogue. The story must still work if watched muted.
 You always reply with ONE valid JSON object and nothing else (no markdown, no commentary).`;
 
   const dialogue = cfg.tts.mode === "dialogue";
@@ -178,11 +179,11 @@ Evergreen ideas: ${seeds.map((s) => `"${s.idea}"`).join(" | ")}
 
 ALREADY MADE — never repeat or closely resemble these: ${recentTitles.length ? recentTitles.map((t) => `"${t}"`).join(" | ") : "(nothing yet)"}
 ${req.feedback ? `\nIMPORTANT FIX FROM LAST ATTEMPT: ${req.feedback}\n` : ""}
-STORY RULES (format: short cartoon science explainer, like "Hichki kyun aati hai?")
+STORY RULES (a mini-movie with a strong narrative, even for science facts)
 - Total narration: ${minW}–${maxW} Hindi words (≈ ${minSeconds}–${maxSeconds} seconds when spoken). Aim for 125 word pairs total. Count carefully before returning.
-- ${minScenes}–${maxScenes} scenes, aim for exactly 10 scenes, each 11–15 words except the hook. Every scene is one visual moment with ONE main character (id "A") reacting to what is explained; a second character only if it helps.
-- Scene 1 is the HOOK: the "kyun?" question in at most 9 words, curious and punchy.
-- Then: a one-line simple answer → the real mechanism in plain words with a vivid everyday comparison (use big prop icons that match the spoken words) → a surprising "did you know" fact → a fun, memorable last line (a small joke or myth-buster).
+- ${minScenes}–${maxScenes} scenes, aim for exactly 10 scenes, each 11–15 words except the hook. Every scene advances the plot through a visible action, discovery, consequence or object demonstration. Maintain consistent character identity and cause-and-effect. Use two characters where natural, and at least one object-only insert with no characters.
+- Scene 1 opens IN THE ACTION with an intriguing consequence, strange discovery or funny conflict, at most 9 words. Never start with generic "Kya aap jaante hain", "Dosto", or "Aaj hum".
+- Structure: hook → concrete character goal → obstacle → attempt → unexpected complication → discovery or reversal → satisfying payoff/callback. Delay the answer until the last third. For factual stories show a real mechanism with a relevant object or analogy; for fiction use a fair twist. No filler or fake suspense. Write the opening and payoff to connect.
 - The explanation MUST be scientifically correct and well established; keep it simple, never invent statistics, studies or names. If a point is still debated, say so briefly or choose another topic.
 - No medical advice or diagnosis; for health-related topics end with a harmless "lekin zyada ho to doctor se milo" style line at most.
 - No "like/subscribe" in the narration. Do not mention AI.
@@ -191,15 +192,20 @@ STORY RULES (format: short cartoon science explainer, like "Hichki kyun aati hai
 
 LANGUAGE — every scene has "words": an array of {"hi","rom"} pairs, ONE PAIR PER SPOKEN WORD, in order:
 - "hi": the word in Devanagari (this is sent to the voice actor). English loan-words are written in Devanagari too (ऑफिस, फोन).
-- "rom": the SAME word in simple Roman Hindi / Hinglish (this becomes the on-screen subtitle). Keep punctuation attached to the word, e.g. "bola,".
+- "rom": the SAME word in simple Roman Hindi / Hinglish (internal word timing and animation metadata; not displayed as subtitles). Keep punctuation attached to the word, e.g. "bola,".
 - The pair counts must match exactly: never merge or skip words. No audio tags inside words.
 - Optional per-scene "tag": one ElevenLabs v3 emotion tag WITHOUT brackets, chosen from: excited, whispers, laughs, sighs, curious, mischievously, surprised, sarcastic, serious. Use a tag on at most 5 scenes where it truly fits.
 
 CHARACTERS: 1–3 cartoon characters, ids "A","B","C". Give each a Hindi-speaking personality through looks and name. Skin tones should be realistic Indian tones. Colours are hex like "#aabbcc".
-${dialogue ? `VOICES: scenes where a character speaks must set "speaker" to that character id; narration scenes use "narrator". Each character has a "voice": one of ${VOICE_KINDS.join("|")}.` : `"speaker" = the character who is talking in the scene, or "narrator". (All lines are voiced by one storyteller.)`}
+${dialogue ? `VOICES: scenes where a character speaks must set "speaker" to that character id; narration scenes use "narrator". Each character has a "voice": one of ${VOICE_KINDS.join("|")}.` : `"speaker" = character id ONLY for direct quoted speech, or "narrator" for off-camera storytelling. All lines are voiced by one storyteller. Most scenes should be narrator action beats.`}
 
-VISUAL DIRECTION (use variety — never repeat the same background or camera more than twice in a row):
-- bg: ${BACKGROUNDS.join("|")}  (prefer the colourful grad_* backgrounds for body/science topics; use realistic ones only when the place matters)
+VISUAL DIRECTION (direct actual action, not a presenter talking):
+- Use at least 3 distinct relevant backgrounds, at least 4 shot types, at least 5 distinct non-idle actions across the story, and at least one insert with an empty characters array and a relevant prop. No more than 2 consecutive scenes with the same background, shot or camera. Do not fake variety with unrelated backgrounds; use them for setup, demonstration, flashback or consequence.
+- shot: ${SHOTS.join("|")} (wide = full body/location, medium = interaction, close = reaction, insert = object only, action = movement, two_shot = two characters).
+- visual: short English storyboard direction describing the concrete visible beat. It is planning metadata, not rendered text.
+- In at least half the character scenes add next_action (different from action), action_word (0-based spoken word index for the change), next_emotion, ; include held_prop only when a character handles an object. Keep these physically meaningful. A held_prop must be one of the supported prop names.
+- Narrator is off-camera: no character lip movement. Only the actual named speaker may move their mouth. Use narrator for action beats. Avoid static standing or endless pointing.
+- bg: ${BACKGROUNDS.join("|")}  (prefer concrete locations and only use grad_* for purposeful explanatory cutaways)
 - tint: ${TINTS.join("|")}
 - camera: ${CAMERAS.join("|")}   transition (into the scene): ${TRANSITIONS.join("|")}
 - characters in scene (max 2): {"id","slot":${SLOTS.join("|")},"emotion":${EMOTIONS.join("|")},"action":${ACTIONS.join("|")},"speaking":true|false}. If two characters, use slots left and right.
@@ -210,7 +216,7 @@ VISUAL DIRECTION (use variety — never repeat the same background or camera mor
 
 METADATA
 - "title": catchy Hinglish title (≤ 60 chars). "youtube_title": click-worthy, ≤ 80 chars, no hashtags.
-- On-screen title, two lines, ROMAN letters, always visible: "hook_small" ≤ 22 chars (e.g. "ICE CREAM SE") and "hook_text" ≤ 20 chars (e.g. "GALA KHARAB?"). Together they must read as the question.
+- On-screen title, two lines, ROMAN letters, visible for the first few seconds: "hook_small" ≤ 22 chars (e.g. "ICE CREAM SE") and "hook_text" ≤ 20 chars (e.g. "GALA KHARAB?"). Together they must create curiosity, not spoil the payoff.
 - "badge_text": ≤ 20 chars label in a pill at the bottom, e.g. "SACH YA MYTH?", "FUNNY BONE KA SACH", "SLEEP PARALYSIS".
 - "description": 2–3 short Hinglish lines teasing the story (no spoilers of the twist), no hashtags.
 - "hashtags": 8–10 relevant hashtags (Roman letters, no spaces), mixing broad (#Shorts #Hindi #Reels) and topic-specific ones.
@@ -221,9 +227,9 @@ METADATA
 OUTPUT JSON SHAPE (example with one scene; produce ${minScenes}–${maxScenes}):
 {"title":"…","youtube_title":"…","hook_text":"…","description":"…","hashtags":["#Shorts"],"topic_key":"…","topic_summary":"…","category":"${category}","fact_note":"…","cta_text":"Follow karo!","music_mood":"funny",
 "characters":[{"id":"A","name":"Pinky","skin":"#d99a6c","hair":"#1d1410","hair_style":"long","shirt":"#ff7aa8","pants":"#3f4a8a","outfit":"kurta","accessory":"bindi","voice":"female"}],
-"scenes":[{"bg":"kitchen","tint":"warm","camera":"zoom_in","transition":"flash","speaker":"narrator","tag":"excited",
+"scenes":[{"shot":"action","visual":"Pinky rushes to the counter and inspects a cup","bg":"kitchen","tint":"warm","camera":"zoom_in","transition":"flash","speaker":"narrator","tag":"excited",
 "words":[{"hi":"क्या","rom":"Kya"},{"hi":"आप","rom":"aap"},{"hi":"जानते","rom":"jaante"},{"hi":"हैं","rom":"hain?"}],
-"characters":[{"id":"A","slot":"center","emotion":"shocked","action":"point","speaking":true}],
+"characters":[{"id":"A","slot":"center","emotion":"shocked","action":"run","next_action":"inspect","action_word":2,"next_emotion":"thinking","held_prop":"cup","speaking":false}],
 "props":[{"icon":"question","word_index":0,"slot":"center"}],"sfx":[{"name":"sting","word_index":0}]}]}`;
 
   return { system, user };
@@ -248,6 +254,7 @@ export async function generateStory(req: StoryRequest): Promise<StoryResult> {
     try {
       const raw = await geminiJson(cfg, system, user);
       const story = normalizeStory(raw, cfg);
+      validateVisualStory(story);
       const words = story.scenes.reduce((n, s) => n + s.words.length, 0);
       log.info(`Story draft "${story.title}" — ${story.scenes.length} scenes, ${words} words`);
 

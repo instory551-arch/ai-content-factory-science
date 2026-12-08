@@ -1,6 +1,7 @@
 import React from "react";
 import { interpolate, spring } from "remotion";
-import type { Action, CharacterDef, Emotion } from "../types";
+import { Icon } from "./Props";
+import type { Action, CharacterDef, Emotion, PropIcon } from "../types";
 
 // Origin (0,0) = feet centre. Character faces RIGHT; the parent mirrors it to face left.
 // Head centre is about (0,-360), shoulders at (±62,-270).
@@ -60,6 +61,18 @@ function armTargets(action: Action, emotion: Emotion, t: number, enter: number):
       front = { x: 118, y: -380 };
       back = { x: -118, y: -380 };
       break;
+    case "run":
+      front = { x: 95 + s(t * 0.48) * 85, y: -250 + s(t * 0.48) * 50 };
+      back = { x: -95 - s(t * 0.48) * 85, y: -250 - s(t * 0.48) * 50 }; break;
+    case "reach": front = { x: 210, y: -235 + s(t * 0.09) * 15 }; break;
+    case "hold": front = { x: 115, y: -235 }; back = { x: -10, y: -210 }; break;
+    case "inspect": front = { x: 115, y: -350 }; back = { x: -35, y: -225 }; break;
+    case "duck": front = { x: 70, y: -360 }; back = { x: -70, y: -360 }; break;
+    case "stumble": front = { x: 180, y: -330 }; back = { x: -180, y: -330 }; break;
+    case "dance": front = { x: 115 + s(t * .2) * 45, y: -330 + s(t * .2) * 100 }; back = { x: -115, y: -330 - s(t * .2) * 100 }; break;
+    case "think": front = { x: 30, y: -320 }; break;
+    case "listen": front = { x: 75, y: -360 }; break;
+    case "sit": front = { x: 85, y: -165 }; back = { x: -85, y: -165 }; break;
     case "walk":
       front = { x: 60 + s(t * 0.3) * 38, y: -165 };
       back = { x: -60 - s(t * 0.3) * 38, y: -165 };
@@ -265,12 +278,13 @@ export interface CharacterProps {
   action: Action;
   frame: number; // frame since the scene started
   fps: number;
+  heldProp?: PropIcon;
   mouthOpen: number; // 0..1
   lookTarget?: -1 | 0 | 1; // -1 look left, 1 look right
 }
 
 export const Character: React.FC<CharacterProps> = ({
-  def, emotion, action, frame, fps, mouthOpen, lookTarget = 0,
+  def, emotion, action, frame, fps, mouthOpen, heldProp, lookTarget = 0,
 }) => {
   const t = frame;
   const enter = spring({ frame, fps, config: { damping: 11, stiffness: 140, mass: 0.7 } });
@@ -282,6 +296,10 @@ export const Character: React.FC<CharacterProps> = ({
   if (action === "jump") lift = Math.abs(Math.sin(t * 0.22)) * 90;
   if (action === "celebrate") lift = Math.abs(Math.sin(t * 0.3)) * 46;
   if (action === "walk") lift = Math.abs(Math.sin(t * 0.3)) * 12;
+  if (action === "run") lift = Math.abs(Math.sin(t * .48)) * 42;
+  if (action === "dance") lift = Math.abs(Math.sin(t * .2)) * 30;
+  const crouch = action === "sit" ? 85 : action === "duck" ? 65 : 0;
+  const lean = action === "run" ? 9 : action === "stumble" ? Math.sin(t * .15) * 14 : action === "inspect" ? 5 : action === "dance" ? Math.sin(t*.2)*7 : 0;
   const squash = 1 + (1 - enter) * -0.12 + (lift > 1 ? (lift / 90) * 0.04 : 0);
   const shake = emotion === "angry" ? Math.sin(t * 2.2) * 3 : emotion === "scared" ? Math.sin(t * 3.1) * 2.5 : 0;
   const headTilt =
@@ -299,13 +317,13 @@ export const Character: React.FC<CharacterProps> = ({
   const sleeve = def.shirt;
 
   // Legs
-  const walkSwing = action === "walk" ? Math.sin(t * 0.3) * 24 : 0;
+  const walkSwing = action === "run" ? Math.sin(t * .48) * 62 : action === "walk" ? Math.sin(t * .3) * 40 : action === "dance" ? Math.sin(t*.2)*35 : 0;
   const legTop = def.outfit === "dress" ? -150 : -138;
   const shoe = "#2d2d3a";
 
   return (
     <g
-      transform={`translate(${shake},${-lift}) scale(1,${squash})`}
+      transform={`translate(${shake},${-lift + crouch}) rotate(${lean}) scale(1,${squash * (crouch ? .83 : 1)})`}
       style={{ transformBox: "fill-box" as any }}
     >
       {/* ground shadow */}
@@ -315,12 +333,15 @@ export const Character: React.FC<CharacterProps> = ({
       <Arm side={-1} target={arms.back} sleeve={shade(sleeve, -0.06)} skin={skinDark} longSleeve={longSleeve} />
 
       {/* legs */}
-      <g strokeLinecap="round">
+      {action === "sit" && <g><rect x={-82} y={-155} width={130} height={18} rx={5} fill="#8b5539"/><path d="M-65,-137 L-65,-15 M28,-137 L28,-15" stroke="#66432e" strokeWidth={15}/></g>}
+      {action === "sit" ? <g strokeLinecap="round" strokeLinejoin="round" fill="none" stroke={def.pants} strokeWidth={37}>
+        <path d={`M-24,${legTop} L35,-105 L35,-13`}/><path d={`M24,${legTop} L92,-105 L92,-13`}/><path d="M28,-8 H54 M85,-8 H111" stroke={shoe} strokeWidth={24}/>
+      </g> : <g strokeLinecap="round">
         <line x1={-24} y1={legTop} x2={-24 - walkSwing} y2={-14} stroke={def.pants} strokeWidth={40} />
         <line x1={24} y1={legTop} x2={24 + walkSwing} y2={-14} stroke={def.pants} strokeWidth={40} />
         <ellipse cx={-24 - walkSwing + 8} cy={-6} rx={32} ry={15} fill={shoe} />
         <ellipse cx={24 + walkSwing + 8} cy={-6} rx={32} ry={15} fill={shoe} />
-      </g>
+      </g>}
 
       {/* torso */}
       <g transform={`translate(0,${breathe * 0.4})`}>
@@ -414,6 +435,10 @@ export const Character: React.FC<CharacterProps> = ({
 
       {/* front arm drawn last so it can cross the face */}
       <Arm side={1} target={arms.front} sleeve={sleeve} skin={skin} longSleeve={longSleeve} />
+      {heldProp && ["hold", "inspect", "reach", "walk", "run"].includes(action) && (() => {
+        const {H} = ik({x:62,y:-272}, arms.front, 78, 70, -1);
+        return <g transform={`translate(${H.x+12},${H.y-22}) scale(.38)`}><Icon name={heldProp} t={t}/></g>;
+      })()}
     </g>
   );
 };

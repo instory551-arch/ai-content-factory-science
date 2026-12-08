@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   ACCESSORIES, ACTIONS, BACKGROUNDS, CAMERAS, EMOTIONS, HAIR_STYLES, MUSIC_MOODS, OUTFITS, PROPS,
-  SFX, SLOTS, TINTS, TRANSITIONS, VOICE_KINDS,
+  SFX, SLOTS, SHOTS, TINTS, TRANSITIONS, VOICE_KINDS,
 } from "../../src/types";
 import type { CharacterDef, Scene, Story } from "../../src/types";
 import type { Config } from "./config";
@@ -26,6 +26,8 @@ const RawChar = z.object({
 
 const RawScene = z.object({
   bg: en(BACKGROUNDS, "park"),
+  shot: z.enum(SHOTS).optional().catch(undefined),
+  visual: str(),
   tint: en(TINTS, "none"),
   camera: en(CAMERAS, "zoom_in"),
   transition: en(TRANSITIONS, "slide_left"),
@@ -40,6 +42,10 @@ const RawScene = z.object({
         emotion: en(EMOTIONS, "happy"),
         action: en(ACTIONS, "idle"),
         speaking: z.boolean().catch(false),
+        next_action: z.enum(ACTIONS).optional().catch(undefined),
+        action_word: z.number().optional().catch(undefined),
+        next_emotion: z.enum(EMOTIONS).optional().catch(undefined),
+        held_prop: z.enum(PROPS).optional().catch(undefined),
       }),
     )
     .catch([]),
@@ -122,23 +128,17 @@ export function normalizeStory(raw: unknown, cfg: Config): Story {
     }
     if (chars.length === 2 && chars[0].slot === "center") chars[0].slot = "left";
     if (chars.length === 2 && chars[1].slot === "center") chars[1].slot = "right";
-    if (chars.length === 1 && chars[0].slot !== "center" && Math.random() < 0.5) chars[0].slot = "center";
+    // Keep the director's chosen framing; never randomly re-centre actors.
     const speakerId = s.speaker.toLowerCase() === "narrator" ? "narrator" : resolveId(s.speaker) || "narrator";
-    if (chars.length && !chars.some((c) => c.speaking)) {
-      const idx = Math.max(0, chars.findIndex((c) => c.id === speakerId));
-      chars[idx].speaking = true;
-    }
-    // only the real speaker talks in dialogue scenes
-    if (speakerId !== "narrator" && chars.some((c) => c.id === speakerId)) {
-      for (const c of chars) c.speaking = c.id === speakerId;
-    }
+    // Off-screen narration is never lip-synced onto an actor.
+    for (const c of chars) c.speaking = speakerId !== "narrator" && c.id === speakerId;
     const clampIdx = (n: number) => Math.max(0, Math.min(words.length - 1, Math.round(n)));
     scenes.push({
-      bg: s.bg, tint: s.tint, camera: s.camera, transition: s.transition,
+      bg: s.bg, shot: s.shot ?? (chars.length === 0 ? "insert" : chars.length === 2 ? "two_shot" : "medium"), visual: s.visual, tint: s.tint, camera: s.camera, transition: s.transition,
       speaker: speakerId,
       tag: s.tag.replace(/[\[\]]/g, "").trim().slice(0, 24),
       words,
-      characters: chars.map((c) => ({ id: c.id, slot: c.slot, emotion: c.emotion, action: c.action, speaking: c.speaking })),
+      characters: (s.shot === "insert" ? [] : chars).map((c) => ({ id: c.id, slot: c.slot, emotion: c.emotion, action: c.action, speaking: c.speaking, nextAction: c.next_action, actionWord: c.action_word === undefined ? undefined : clampIdx(c.action_word), nextEmotion: c.next_emotion, heldProp: c.held_prop })),
       props: s.props.slice(0, 2).map((p) => ({ icon: p.icon, wordIndex: clampIdx(p.word_index), slot: p.slot })),
       sfx: s.sfx.slice(0, 2).map((x) => ({ name: x.name, wordIndex: clampIdx(x.word_index) })),
     });
@@ -192,4 +192,23 @@ export function normalizeStory(raw: unknown, cfg: Config): Story {
     hashtags: tags.slice(0, 14),
     factNote: r.fact_note,
   };
+}
+
+/** Reject boring or invalid storyboards before any paid TTS call. */
+export function validateVisualStory(story: Story): void {
+  const s = story.scenes;
+  const fail = (msg: string) => { throw new Error("Storyboard quality: " + msg); };
+  if (new Set(s.map(x => x.bg)).size < 3) fail("use at least three relevant locations or cutaways");
+  if (new Set(s.map(x => x.shot)).size < 4) fail("use at least four shot types");
+  if (!s.some(x => x.shot === "insert" && !x.characters.length && x.props.length && x.speaker === "narrator")) fail("include a narrated object-only insert with a prop");
+  if (new Set(s.flatMap(x => x.characters.flatMap(c => [c.action, c.nextAction])).filter(a => a && a !== "idle")).size < 5) fail("use five distinct non-idle actions");
+  const acted = s.filter(x => x.characters.length);
+  if (acted.filter(x => x.characters.some(c => c.nextAction && c.nextAction !== c.action && c.actionWord !== undefined)).length < Math.ceil(acted.length / 2)) fail("give half the character scenes a timed second action");
+  if (s.filter(x => x.speaker === "narrator").length < Math.ceil(s.length / 2)) fail("use off-screen narration for at least half of the scenes");
+  if (s.some(x => !x.visual || (x.speaker !== "narrator" && !x.characters.some(c => c.id === x.speaker)))) fail("every scene needs a visual beat and any named speaker must be visible");
+  for (let i = 2; i < s.length; i++) for (const k of ["bg", "shot", "camera"] as const) {
+    if (s[i][k] === s[i-1][k] && s[i][k] === s[i-2][k]) fail(`three consecutive scenes repeat ${k}`);
+  }
+  const hook = s[0].words.map(w => w.rom).join(" ").toLowerCase();
+  if (/^(kya aap jaan|dosto|aaj hum|kya tum jaan)/.test(hook)) fail("replace generic opening with an action hook");
 }

@@ -1,11 +1,11 @@
 {
-  "channelName": "Kahani Factory",
+  "channelName": "In-story",
   "utcOffsetMinutes": 330,
   "slots": [
     "09:00"
   ],
   "branding": {
-    "handle": "@your.channel.name"
+    "handle": "In-story"
   },
   "story": {
     "minSeconds": 40,
@@ -16,10 +16,9 @@
     "minScenes": 8,
     "maxScenes": 12,
     "categories": {
-      "body_science": 4,
-      "daily_science": 3,
-      "myth_or_fact": 2,
-      "psychology": 1
+      "business_secrets": 5,
+      "psychology": 3,
+      "problem_solving": 2
     }
   },
   "gemini": {
@@ -30,7 +29,7 @@
       "gemini-2.5-flash"
     ],
     "embeddingModel": "gemini-embedding-001",
-    "temperature": 0.65,
+    "temperature": 0.8,
     "maxAttempts": 8
   },
   "trends": {

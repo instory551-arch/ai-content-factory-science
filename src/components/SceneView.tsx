@@ -3,7 +3,7 @@ import { Easing, interpolate, useCurrentFrame } from "remotion";
 import type { CharacterDef, Slot, TimedScene } from "../types";
 import { BackgroundView, GROUND_Y } from "./Background";
 import { Character } from "./Character";
-import { PropPopup } from "./Props";
+import { Icon, PropPopup } from "./Props";
 
 const W = 1080;
 const H = 1920;
@@ -54,7 +54,7 @@ export const SceneView: React.FC<Props> = ({ scene, characters, fps, seqFromFram
     if (absSec >= w.start - 0.02 && absSec < w.end + 0.03) { wordIdx = i; break; }
   }
   const talking = wordIdx >= 0;
-  const mouthLevel = talking ? 0.28 + 0.72 * Math.abs(Math.sin(frame * 0.9 + wordIdx * 1.7)) : 0;
+  const mouthLevel = talking ? 0.12 + 0.37 * Math.abs(Math.sin(frame * 0.47 + wordIdx * 0.9)) : 0;
 
   // ---------- camera ----------
   const cp = clamp01(frame / Math.max(1, seqFrames));
@@ -93,7 +93,13 @@ export const SceneView: React.FC<Props> = ({ scene, characters, fps, seqFromFram
   }
 
   const multi = chars.length > 1;
-  const sc = multi ? 1.36 : 1.5;
+  const shot = scene.shot ?? (multi ? "two_shot" : "medium");
+  const sc = shot === "wide" ? 1.03 : shot === "close" ? 2.1 : shot === "action" ? 1.25 : multi ? 1.36 : 1.5;
+  const ground = shot === "close" ? GROUND_Y + 300 : GROUND_Y + 8;
+  if (shot === "close") { ox = focusX; oy = 780; scale = Math.min(scale, 1.12); }
+  if (shot === "wide" || shot === "action") { scale = Math.min(scale, 1.12); }
+  if (shot === "insert") { scale = 1.02 + cp * .06; ox = 540; oy = 750; }
+
 
   return (
     <div style={{ position: "absolute", inset: 0, overflow: "hidden", ...wrapStyle }}>
@@ -108,29 +114,48 @@ export const SceneView: React.FC<Props> = ({ scene, characters, fps, seqFromFram
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           <BackgroundView bg={scene.bg} frame={frame} />
           {chars.map(({ sc: c, def }) => {
-            const x = SLOT_X[c.slot];
+            const cue = c.actionWord === undefined ? undefined : scene.words[c.actionWord];
+            const cueReached = !!cue && absSec >= cue.start;
+            const action = cueReached && c.nextAction ? c.nextAction : c.action;
+            const emotion = cueReached && c.nextEmotion ? c.nextEmotion : c.emotion;
+            const localActionFrame = cueReached && cue ? Math.max(0, Math.round((absSec-cue.start)*fps)) : sceneFrame;
+            const travel = (a: string, f: number) => a === "walk" || a === "run" ? Math.min(multi ? 125 : 245, Math.max(0,f)*(a === "run" ? 8 : 3.8)) : 0;
+            const direction = c.slot === "right" ? -1 : 1;
+            const baseTravel = travel(c.action, cueReached && cue ? Math.max(0, sceneFrame-localActionFrame) : sceneFrame);
+            const extraTravel = cueReached ? travel(action, localActionFrame) : 0;
+            const x = Math.max(170,Math.min(910,SLOT_X[c.slot] + direction*(baseTravel+extraTravel)));
+
             const faceLeft = c.slot === "right" || (multi && c.slot === "center" && false);
             return (
-              <g key={def.id} transform={`translate(${x},${GROUND_Y + 8}) scale(${faceLeft ? -sc : sc},${sc})`}>
+              <g key={def.id} transform={`translate(${x},${ground}) scale(${faceLeft ? -sc : sc},${sc})`}>
                 <Character
                   def={def}
-                  emotion={c.emotion}
-                  action={c.action}
-                  frame={sceneFrame}
+                  emotion={emotion}
+                  action={action}
+                  heldProp={c.heldProp}
+                  frame={localActionFrame}
                   fps={fps}
-                  mouthOpen={c.speaking ? mouthLevel : 0}
+                  mouthOpen={c.speaking && scene.speaker === c.id ? mouthLevel : 0}
                   lookTarget={multi ? 1 : 0}
                 />
               </g>
             );
           })}
-          {scene.props.map((p, i) => {
+          {shot === "insert" && scene.props.length > 0 && (() => {
+            const index = scene.props.reduce((a,p,i) => absSec >= (scene.words[p.wordIndex]?.start ?? Infinity) ? i : a,0);
+            const hero = scene.props[index];
+            return <g transform={`translate(540,780) rotate(${Math.sin(frame*.05)*5}) scale(${3.05+Math.sin(frame*.055)*.12})`}>
+              <circle r={118} fill="#f9f0c9" opacity={.85}/><circle r={102} stroke="#fff" strokeWidth={3} fill="none" opacity={.8}/>
+              <Icon name={hero.icon} t={frame}/>
+            </g>;
+          })()}
+          {shot !== "insert" && scene.props.map((p, i) => {
             const w = scene.words[Math.min(p.wordIndex, scene.words.length - 1)];
             if (!w) return null;
             const startFrame = Math.round((w.start - seqFromFrame / fps) * fps);
             const local = frame - startFrame;
             if (local < 0) return null;
-            const dur = Math.min(72, seqFrames - startFrame);
+            const dur = Math.min(96, seqFrames - startFrame);
             if (local > dur) return null;
             const slot = p.slot;
             const px = SLOT_X[slot] + (chars.length === 1 && slot === "center" ? 250 : 0);

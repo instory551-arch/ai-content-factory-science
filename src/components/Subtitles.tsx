@@ -80,7 +80,7 @@ export const Subtitles: React.FC<{ words: TimedWord[]; yCenter?: number }> = ({ 
             style={{
               fontFamily: poppins,
               fontWeight: 800,
-              fontSize: 88,
+              fontSize: 76,
               lineHeight: 1.05,
               textTransform: "uppercase",
               color,
@@ -105,10 +105,11 @@ export const HookTitle: React.FC<{ small: string; big: string }> = ({ small, big
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const inS = spring({ frame, fps, config: { damping: 11, stiffness: 140, mass: 0.7 } });
-  if (!big && !small) return null;
+  if ((!big && !small) || frame >= 4 * fps) return null;
+  const fade = Math.min(1, Math.max(0,(4*fps-frame)/(fps*.5)));
   const stroke = { WebkitTextStroke: "12px #101018", paintOrder: "stroke fill" as const, textShadow: "0 7px 0 rgba(0,0,0,0.45)" };
   return (
-    <div style={{ position: "absolute", left: 40, right: 40, top: 110, textAlign: "center", transform: `scale(${inS}) translateY(${Math.sin(frame * 0.05) * 3}px)`, fontFamily: poppins, fontWeight: 800, textTransform: "uppercase", lineHeight: 1.08 }}>
+    <div style={{ position: "absolute", left: 40, right: 40, top: 110, opacity: fade, textAlign: "center", transform: `scale(${inS}) translateY(${Math.sin(frame * 0.05) * 3}px)`, fontFamily: poppins, fontWeight: 800, textTransform: "uppercase", lineHeight: 1.08 }}>
       {small && <div style={{ fontSize: 58, color: "#fff", ...stroke }}>{small}</div>}
       <div style={{ fontSize: 92, color: "#ffd21f", ...stroke }}>{big}</div>
     </div>
@@ -133,7 +134,13 @@ export const BadgePill: React.FC<{ text: string; cta: string; ctaFromSec: number
   );
 };
 
-export const Handle: React.FC<{ text: string }> = ({ text }) =>
-  text ? (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1822, textAlign: "center", fontFamily: poppins, fontWeight: 800, fontSize: 30, color: "rgba(255,255,255,0.7)", textShadow: "0 2px 4px rgba(0,0,0,0.5)" }}>{text}</div>
-  ) : null;
+/** Persistent, compact brand watermark, clear of the centered opening hook. */
+export const BrandLogo: React.FC<{ text: string }> = ({ text }) => (
+  <div style={{ position: "absolute", top: 34, left: 42, height: 62, display: "flex", alignItems: "center", gap: 13, padding: "0 20px 0 10px", borderRadius: 18, background: "rgba(16,16,24,0.76)", border: "2px solid rgba(255,255,255,0.24)", boxShadow: "0 3px 14px rgba(0,0,0,0.25)", pointerEvents: "none" }}>
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="11" fill="#ffd21f" />
+      <path d="M15 10 L30 20 L15 30 Z" fill="#101018" />
+    </svg>
+    <span style={{ fontFamily: poppins, fontWeight: 800, fontSize: 32, lineHeight: 1, letterSpacing: -0.5, color: "#ffffff", whiteSpace: "nowrap" }}>{text || "In-story"}</span>
+  </div>
+);

@@ -71,7 +71,7 @@ function qualityChecks(story: Story, durationSec: number, file: string, source: 
   if (durationSec < cfg.story.hardMinSeconds || durationSec > cfg.story.hardMaxSeconds + 4) problems.push(`duration ${durationSec.toFixed(1)}s outside ${cfg.story.hardMinSeconds}-${cfg.story.hardMaxSeconds}s`);
   if (story.scenes.length < cfg.story.minScenes) problems.push("too few scenes");
   if (!fs.existsSync(file) || fs.statSync(file).size < 300_000) problems.push("rendered file missing or suspiciously small");
-  if (source === "elevenlabs-estimated") problems.push("subtitle timing was estimated (ElevenLabs alignment unavailable) — check sync by eye");
+  if (source === "elevenlabs-estimated") problems.push("animation cue timing was estimated (ElevenLabs alignment unavailable) — check sync by eye");
   return problems;
 }
 

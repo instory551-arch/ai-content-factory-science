@@ -1,34 +1,44 @@
-// Evergreen idea seeds. They are blended with live trend signals so the factory never runs dry
-// (and still works if every public trend source is temporarily unreachable).
+// Curated evergreen idea seeds focused on business, psychology and smart problem-solving.
+// These are the primary inspiration pool for the In-story channel.
 export const SEEDS: Array<{ category: string; idea: string }> = [
-  { category: "comedy", idea: "A man tries to return a gym membership but the staff keep selling him new plans" },
-  { category: "comedy", idea: "A WhatsApp family group argument about who is allowed to forward good morning messages" },
-  { category: "comedy", idea: "Mom's 'I will be ready in 5 minutes' versus real time" },
-  { category: "comedy", idea: "A student promising to start studying from tomorrow for the 100th time" },
-  { category: "comedy", idea: "Two friends splitting a restaurant bill with a calculator and drama" },
-  { category: "business_secrets", idea: "Why the cheapest item on the menu is placed to make you buy the second cheapest" },
-  { category: "business_secrets", idea: "How chai-stall owners use the 'decoy price' trick without knowing the name" },
-  { category: "business_secrets", idea: "Why shops end prices with 99 and what it does to your brain" },
-  { category: "business_secrets", idea: "How free samples at a store make people feel they owe a purchase" },
-  { category: "business_secrets", idea: "Why mobile data packs have confusing validity and price steps" },
-  { category: "psychology", idea: "The Zeigarnik effect: why unfinished tasks keep nagging your mind" },
-  { category: "psychology", idea: "Why we feel the queue we choose is always the slowest one" },
-  { category: "psychology", idea: "The IKEA effect: we love things more when we build them ourselves" },
-  { category: "psychology", idea: "Why a deadline makes you suddenly productive in the last hour" },
-  { category: "psychology", idea: "Spotlight effect: nobody notices your embarrassing moment as much as you think" },
-  { category: "science", idea: "Why does the moon seem huge near the horizon" },
-  { category: "science", idea: "Why you get a brain-freeze from ice cream" },
-  { category: "science", idea: "Why your phone battery drains faster in cold weather" },
-  { category: "science", idea: "Why we yawn when someone else yawns" },
-  { category: "science", idea: "How a pressure cooker cooks food faster" },
-  { category: "mystery", idea: "A shopkeeper notices one customer who comes every day but never buys anything" },
-  { category: "mystery", idea: "A night-watchman hears the same song from an empty flat every midnight" },
-  { category: "mystery", idea: "A school bag found on the last bench with a notebook full of tomorrow's date" },
-  { category: "mystery", idea: "A lift that always stops at a floor that does not exist" },
-  { category: "mystery", idea: "A letter arrives addressed to the previous tenant, but it knows the new tenant's name" },
-  { category: "daily_life", idea: "The one charger in the house that everyone fights over" },
-  { category: "daily_life", idea: "Auto-rickshaw bargaining where both sides think they won" },
-  { category: "daily_life", idea: "Trying to wake up for an early morning alarm after snoozing nine times" },
-  { category: "daily_life", idea: "The relatives' question: 'beta, what are you doing these days?'" },
-  { category: "daily_life", idea: "The power cut that happens exactly when the match gets exciting" },
+  {
+    category: "problem_solving",
+    idea: "Elevator waiting problem solved with mirrors outside the lift — focus on how one simple idea changed the waiting experience. Creative hook inspiration: 'Ek aaine ne itni badi problem kaise hal kar di?'"
+  },
+  {
+    category: "business_secrets",
+    idea: "A business gives food for free but still earns money through a smart business model such as ads, upsells or sponsorships. Creative hook inspiration: 'Muft khana dekar bhi paise kaise kamae?'"
+  },
+  {
+    category: "psychology",
+    idea: "Popcorn pricing trap in a cinema hall showing how decoy pricing changes what people buy. Creative hook inspiration: 'Popcorn kharidte waqt tumhara dimaag kaise khel khelta hai?'"
+  },
+  {
+    category: "business_secrets",
+    idea: "Turning waste or trash into a real business by collecting, sorting, recycling or repurposing discarded materials. Creative hook inspiration: 'Jise tum kachra samajhte ho, usme chhupa hai business!'"
+  },
+  {
+    category: "business_secrets",
+    idea: "A one-rupee or ultra-low-cost product that grows into a large business because of volume, accessibility and mass-market reach. Creative hook inspiration: 'Kya ek rupaye ke product se bada business ban sakta hai?'"
+  },
+  {
+    category: "psychology",
+    idea: "A shopkeeper silently makes customers buy more through store layout, placement, anchoring, bundles or impulse triggers. Creative hook inspiration: 'Dukandaar tumhe bina bole zyada samaan kaise bechta hai?'"
+  },
+  {
+    category: "problem_solving",
+    idea: "Everyone runs away from a common problem like rain, but one person sees a business opportunity in it. Creative hook inspiration: 'Sab baarish se bhaag rahe the, lekin use business dikh gaya!'"
+  },
+  {
+    category: "business_secrets",
+    idea: "A free app or free digital service earns money through ads, premium upgrades, attention, data or platform economics. Creative hook inspiration: 'Jab sabkuch muft hai, to company kamati kaise hai?'"
+  },
+  {
+    category: "business_secrets",
+    idea: "A person earns from empty land without constructing a building by monetizing access, parking, events, farming, storage or leasing. Creative hook inspiration: 'Bina kuch banaye khaali zameen se paise kaise kamae?'"
+  },
+  {
+    category: "problem_solving",
+    idea: "A difficult real-world problem that experts overcomplicated, but the final answer turned out surprisingly simple and practical. Creative hook inspiration: 'Jis problem ko engineer hal nahin kar paaye, uska ek aasan jawaab tha!'"
+  }
 ];

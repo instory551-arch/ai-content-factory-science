@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { AbsoluteFill, Audio, Sequence, continueRender, delayRender, interpolate, staticFile, useVideoConfig } from "remotion";
 import type { VideoProps } from "./types";
 import { SceneView } from "./components/SceneView";
-import { BadgePill, Handle, HookTitle, Subtitles } from "./components/Subtitles";
+import { BadgePill, HookTitle, BrandLogo } from "./components/Subtitles";
 
 const TRANSITION_FRAMES = 14;
 
@@ -34,8 +34,6 @@ export const Video: React.FC<VideoProps> = (props) => {
     const from = Math.max(0, startF - tf);
     return { from, frames: Math.max(8, endF - from), tf: startF - from };
   });
-
-  const allWords = scenes.flatMap((s) => s.words);
 
   const musicVolume = (f: number) => {
     const t = f / fps;
@@ -90,9 +88,8 @@ export const Video: React.FC<VideoProps> = (props) => {
       />
 
       <HookTitle small={props.hookSmall} big={props.hookText} />
-      <Subtitles words={allWords} />
       <BadgePill text={props.badgeText} cta={props.ctaText} ctaFromSec={ctaFrom} />
-      <Handle text={props.handle} />
+      <BrandLogo text={props.handle} />
 
       {/* audio */}
       <Audio src={staticFile(props.voiceFile)} volume={1} />

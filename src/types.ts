@@ -12,7 +12,10 @@ export const EMOTIONS = [
 ] as const;
 export const ACTIONS = [
   "idle", "wave", "point", "facepalm", "jump", "shrug", "walk", "celebrate",
+  "run", "sit", "reach", "hold", "inspect", "duck", "stumble", "dance", "think", "listen",
 ] as const;
+export const SHOTS = ["wide", "medium", "close", "insert", "action", "two_shot"] as const;
+export type Shot = (typeof SHOTS)[number];
 export const CAMERAS = [
   "zoom_in", "zoom_out", "pan_left", "pan_right", "push_face", "shake", "tilt", "static",
 ] as const;
@@ -22,6 +25,7 @@ export const TRANSITIONS = [
 export const PROPS = [
   "money", "bulb", "brain", "rocket", "clock", "phone", "heart", "question", "exclaim",
   "key", "magnifier", "book", "flask", "star", "laptop", "pizza", "ghost", "trophy",
+  "cup", "door", "box", "bag", "apple", "coin", "envelope", "water", "ball", "battery",
 ] as const;
 export const SFX = [
   "pop", "whoosh", "ding", "boing", "thud", "sparkle", "scratch", "fail", "sting", "tick",
@@ -68,6 +72,10 @@ export interface SceneCharacter {
   emotion: Emotion;
   action: Action;
   speaking: boolean;
+  nextAction?: Action;
+  actionWord?: number;
+  nextEmotion?: Emotion;
+  heldProp?: PropIcon;
 }
 
 export interface ScenePropCue {
@@ -83,11 +91,13 @@ export interface SceneSfxCue {
 
 export interface Word {
   hi: string; // Devanagari, sent to ElevenLabs
-  rom: string; // Roman Hindi (Hinglish), shown as subtitle
+  rom: string; // Roman Hindi (Hinglish), retained for internal timing
 }
 
 export interface Scene {
   bg: Background;
+  shot?: Shot;
+  visual?: string;
   tint: Tint;
   camera: CameraMove;
   transition: TransitionKind;

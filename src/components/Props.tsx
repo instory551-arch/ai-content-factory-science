@@ -3,9 +3,20 @@ import { interpolate, spring } from "remotion";
 import type { PropIcon } from "../types";
 
 // Every icon is drawn inside a ~160x160 box centred on (0,0).
-const Icon: React.FC<{ name: PropIcon; t: number }> = ({ name, t }) => {
+export const Icon: React.FC<{ name: PropIcon; t: number }> = ({ name, t }) => {
   const ol = { stroke: "#2b1b17", strokeWidth: 7, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
   switch (name) {
+    case "cup": return <g {...ol}><path d="M-54,-43 L-40,55 Q0,75 40,55 L54,-43" fill="#f5e9d2"/><ellipse cy={-43} rx={49} ry={13} fill="#98531d"/><path d="M53,-30 Q101,-38 87,9 Q77,28 44,20" fill="none"/><path d="M-15,-70 Q-35,-92 -8,-112 M18,-70 Q38,-92 15,-115" stroke="#fff" opacity={.6+Math.sin(t*.1)*.2} fill="none"/></g>;
+    case "door": return <g {...ol}><rect x={-58} y={-88} width={116} height={176} rx={4} fill="#87553e"/><path d="M-44,-72 H42 V76 H-44Z" fill="#b77b52"/><circle cx={27} cy={3} r={8} fill="#ffd75e"/></g>;
+    case "box": return <g {...ol}><path d="M-78,-40 L0,-77 L78,-40 V48 L0,83 L-78,48Z" fill="#c59559"/><path d="M-78,-40 L0,-3 L78,-40 M0,-3 V83" fill="none"/><path d="M-35,-59 L43,-21" stroke="#f6d49b" strokeWidth={17}/></g>;
+    case "bag": return <g {...ol}><path d="M-62,-25 H62 L72,77 H-72Z" fill="#e9b347"/><path d="M-30,-25 V-48 Q0,-86 30,-48 V-25" fill="none"/></g>;
+    case "apple": return <g {...ol}><path d="M0,-35 Q-70,-80 -76,-5 Q-72,80 -25,72 Q0,57 25,72 Q72,80 76,-5 Q70,-80 0,-35Z" fill="#e94d4c"/><path d="M0,-35 Q-5,-64 8,-78" fill="none"/><ellipse cx={29} cy={-64} rx={25} ry={12} fill="#60bc61" transform="rotate(-25 29 -64)"/></g>;
+    case "coin": return <g {...ol}><circle r={74} fill="#f6bc3e"/><circle r={57} fill="#ffe17b"/><text x={0} y={24} textAnchor="middle" fontSize={70} fontWeight={900} fill="#965b16" stroke="none">₹</text></g>;
+    case "envelope": return <g {...ol}><rect x={-83} y={-55} width={166} height={110} rx={9} fill="#f4e7c3"/><path d="M-80,-51 L0,10 L80,-51 M-80,50 L-24,-10 M80,50 L24,-10" fill="none"/></g>;
+    case "water": return <g {...ol}><path d="M-55,-70 H55 L38,73 H-38Z" fill="#dff8ff"/><path d="M-48,-9 Q-20,-18 0,-9 T48,-9 L38,66 H-38Z" fill="#53c5ef" stroke="none"/></g>;
+    case "ball": return <g {...ol}><circle r={72} fill="#ef8754"/><path d="M-72,0 H72 M0,-72 V72 M-52,-50 Q15,0 -52,50 M52,-50 Q-15,0 52,50" fill="none"/></g>;
+    case "battery": return <g {...ol}><rect x={-38} y={-80} width={76} height={160} rx={10} fill="#263b4b"/><rect x={-18} y={-94} width={36} height={14} fill="#bac8ce"/><rect x={-27} y={-12} width={54} height={80} rx={4} fill="#73e5a2"/><path d="M8,-56 L-13,-22 H4 L-8,6 L20,-31 H3Z" fill="#ffe368" stroke="none"/></g>;
+
     case "money":
       return (
         <g {...ol}>
