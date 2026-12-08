@@ -1,0 +1,31 @@
+name: Extract ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          unzip -o ai-content-factory-fixed.zip -d /tmp/fixed
+          cp -a /tmp/fixed/scripts/. scripts/
+          cp -a /tmp/fixed/config/. config/
+          cp -a /tmp/fixed/src/. src/
+          cp /tmp/fixed/README.md .
+          rm ai-content-factory-fixed.zip
+
+      - name: Save files
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Update fixed project"
+          git push
