@@ -28,7 +28,11 @@ async function generateOnce(model: string, system: string, user: string, tempera
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
       contents: [{ role: "user", parts: [{ text: user }] }],
-      generationConfig: { temperature, responseMimeType: "application/json", maxOutputTokens: 16384, responseSchema: { type: "OBJECT", required: ["title", "characters", "scenes"], properties: { title: {type:"STRING"}, characters: {type:"ARRAY", items:{type:"OBJECT", properties:{id:{type:"STRING"},name:{type:"STRING"},skin:{type:"STRING"},hair:{type:"STRING"},hair_style:{type:"STRING"},shirt:{type:"STRING"},pants:{type:"STRING"},outfit:{type:"STRING"},accessory:{type:"STRING"},voice:{type:"STRING"}}}}, scenes:{type:"ARRAY", minItems:8,maxItems:12,items:{type:"OBJECT",required:["words","bg","shot","visual","characters","props","speaker"],properties:{shot:{type:"STRING",enum:[...SHOTS]},visual:{type:"STRING"},words:{type:"ARRAY",items:{type:"OBJECT",required:["hi","rom"],properties:{hi:{type:"STRING"},rom:{type:"STRING"}}}},bg:{type:"STRING"},tint:{type:"STRING"},camera:{type:"STRING"},transition:{type:"STRING"},speaker:{type:"STRING"},tag:{type:"STRING"},characters:{type:"ARRAY",items:{type:"OBJECT",properties:{id:{type:"STRING"},slot:{type:"STRING"},emotion:{type:"STRING"},action:{type:"STRING"},next_action:{type:"STRING"},action_word:{type:"INTEGER"},next_emotion:{type:"STRING"},held_prop:{type:"STRING"},speaking:{type:"BOOLEAN"}}}},props:{type:"ARRAY",items:{type:"OBJECT",properties:{icon:{type:"STRING"},word_index:{type:"INTEGER"},slot:{type:"STRING"}}}},sfx:{type:"ARRAY",items:{type:"OBJECT",properties:{name:{type:"STRING"},word_index:{type:"INTEGER"}}}}}}}, ...Object.fromEntries(["youtube_title","hook_text","hook_small","badge_text","description","topic_key","topic_summary","category","fact_note","cta_text","music_mood"].map(k=>[k,{type:"STRING"}])), hashtags:{type:"ARRAY",items:{type:"STRING"}} } } },
+      generationConfig: {
+        temperature,
+        responseMimeType: "application/json",
+        maxOutputTokens: 16384,
+      },
     }),
   });
   if (data.promptFeedback?.blockReason) throw new Error(`Gemini blocked the prompt: ${data.promptFeedback.blockReason}`);
