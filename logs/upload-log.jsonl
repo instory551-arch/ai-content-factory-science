@@ -11,3 +11,4 @@
 {"at":"2026-12-08T11:16:12.540Z","runId":"20261208-105550","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
 {"at":"2026-12-08T11:33:26.551Z","runId":"20261208-112338","event":"run_failed","mode":"preview","error":"Could not get a valid, non-duplicate story from Gemini after 8 attempts. Last problem: Only 6 usable scenes; need 8–12. Add more, shorter scenes."}
 {"at":"2026-12-08T11:33:26.551Z","runId":"20261208-112338","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
+{"at":"2026-12-08T11:40:52.757Z","runId":"20261208-113859","event":"run_finished","mode":"preview","mock":false,"title":"Muft Khane Ka Business","rendered":true,"previewOk":true,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}

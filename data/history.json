@@ -590,6 +590,39 @@
     -0.0269,
     -0.0172
    ]
+  },
+  {
+   "id": "20261208-113859",
+   "createdAt": "2026-12-08T11:38:59.087Z",
+   "mode": "preview",
+   "mock": false,
+   "topicKey": "curated-sponsored-free-food",
+   "title": "Muft Khane Ka Business",
+   "category": "business_secrets",
+   "summary": "Illustrative free food funded by sponsor advertising on meal boxes.",
+   "tokens": [
+    "muft",
+    "khane",
+    "business",
+    "illustrative",
+    "free",
+    "food",
+    "funded",
+    "sponsor",
+    "advertising",
+    "meal",
+    "boxes",
+    "curated",
+    "sponsored"
+   ],
+   "rendered": true,
+   "previewOk": true,
+   "youtube": {
+    "status": "skipped"
+   },
+   "instagram": {
+    "status": "skipped"
+   }
   }
  ]
 }
