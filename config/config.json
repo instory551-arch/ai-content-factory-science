@@ -1,0 +1,70 @@
+{
+  "channelName": "Kahani Factory",
+  "utcOffsetMinutes": 330,
+  "slots": ["09:00"],
+  "branding": { "handle": "@your.channel.name" },
+  "story": {
+    "minSeconds": 40,
+    "maxSeconds": 60,
+    "hardMinSeconds": 32,
+    "hardMaxSeconds": 68,
+    "wordsPerSecond": 2.55,
+    "minScenes": 8,
+    "maxScenes": 12,
+    "categories": {
+      "body_science": 4,
+      "daily_science": 3,
+      "myth_or_fact": 2,
+      "psychology": 1
+    }
+  },
+  "gemini": {
+    "models": ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash"],
+    "embeddingModel": "gemini-embedding-001",
+    "temperature": 1.0,
+    "maxAttempts": 5
+  },
+  "trends": {
+    "enabled": true,
+    "geo": "IN",
+    "maxSignals": 14
+  },
+  "tts": {
+    "model": "eleven_v3",
+    "fallbackModel": "eleven_multilingual_v2",
+    "mode": "narrator",
+    "outputFormat": "mp3_44100_128",
+    "stability": 0.5,
+    "defaultVoiceId": "JBFqnCBsd6RMkjVDRZzb",
+    "languageCode": "hi"
+  },
+  "video": {
+    "fps": 30,
+    "crf": 20,
+    "tailSeconds": 1.0,
+    "concurrency": null
+  },
+  "youtube": {
+    "categoryId": "24",
+    "madeForKids": false,
+    "containsSyntheticMedia": true,
+    "language": "hi"
+  },
+  "instagram": {
+    "graphVersion": "v25.0",
+    "shareToFeed": true,
+    "uploadMethod": "resumable",
+    "fallbackToPublicUrl": true
+  },
+  "dedupe": {
+    "jaccardThreshold": 0.5,
+    "embeddingThreshold": 0.86,
+    "historyWindow": 400,
+    "recordPreviews": true
+  },
+  "publishing": {
+    "requireSuccessfulPreviews": 3,
+    "waitForSlot": true,
+    "maxWaitMinutes": 75
+  }
+}
