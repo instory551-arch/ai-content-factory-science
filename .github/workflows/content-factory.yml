@@ -1,0 +1,110 @@
+name: Content Factory
+
+# Cron times are UTC. Starts ~40 min BEFORE the slot, builds the video,
+# then waits until 09:00 IST before uploading.
+on:
+  schedule:
+    - cron: "50 2 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What to run"
+        type: choice
+        default: preview
+        options: [doctor, preview-mock, preview, private, publish]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: content-factory
+  cancel-in-progress: false
+
+jobs:
+  factory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+      ELEVENLABS_VOICE_MALE: ${{ secrets.ELEVENLABS_VOICE_MALE }}
+      ELEVENLABS_VOICE_FEMALE: ${{ secrets.ELEVENLABS_VOICE_FEMALE }}
+      ELEVENLABS_VOICE_CHILD: ${{ secrets.ELEVENLABS_VOICE_CHILD }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+      INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TTS_MODE: ${{ vars.TTS_MODE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install system libraries for headless Chrome
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0 libasound2t64 libxrandr2 libxkbcommon-dev \
+            libxfixes3 libxcomposite1 libxdamage1 libgbm-dev libcups2 libatk-bridge2.0-0 fonts-noto-color-emoji
+
+      - run: npm ci
+
+      - name: Cache Remotion browser
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.remotion
+          key: remotion-browser-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Decide mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            MODE="${{ vars.PUBLISH_MODE || 'preview' }}"
+          else
+            MODE="${{ inputs.mode }}"
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "Mode: $MODE"
+
+      - name: Run
+        env:
+          PUBLISH_MODE: ${{ steps.mode.outputs.mode }}
+        run: |
+          case "$PUBLISH_MODE" in
+            doctor)       npm run doctor ;;
+            preview-mock) npm run preview:mock ;;
+            preview)      npx tsx scripts/run.ts --mode preview ;;
+            private)      npx tsx scripts/run.ts --mode private --wait ;;
+            publish)      npx tsx scripts/run.ts --mode publish --wait ;;
+            *) echo "Unknown mode $PUBLISH_MODE"; exit 1 ;;
+          esac
+
+      - name: Save history and logs back to the repo
+        if: always()
+        run: |
+          git config user.name "content-factory-bot"
+          git config user.email "content-factory-bot@users.noreply.github.com"
+          git add data/history.json logs/upload-log.jsonl 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
+          git commit -m "chore: update content history [skip ci]"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break || sleep 5; done
+
+      - name: Upload video and reports (kept 14 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: factory-output-${{ github.run_id }}
+          path: |
+            out/**/final.mp4
+            out/**/story.json
+            out/**/metadata.json
+            out/**/report.json
+            logs/run-*.log
+          if-no-files-found: ignore
+          retention-days: 14
