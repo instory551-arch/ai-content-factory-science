@@ -28,7 +28,7 @@ async function generateOnce(model: string, system: string, user: string, tempera
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
       contents: [{ role: "user", parts: [{ text: user }] }],
-      generationConfig: { temperature, responseMimeType: "application/json", maxOutputTokens: 16384 },
+      generationConfig: { temperature, responseMimeType: "application/json", maxOutputTokens: 16384, responseSchema: { type: "OBJECT", required: ["title", "characters", "scenes"], properties: { title: {type:"STRING"}, characters: {type:"ARRAY", items:{type:"OBJECT", properties:{id:{type:"STRING"},name:{type:"STRING"},skin:{type:"STRING"},hair:{type:"STRING"},hair_style:{type:"STRING"},shirt:{type:"STRING"},pants:{type:"STRING"},outfit:{type:"STRING"},accessory:{type:"STRING"},voice:{type:"STRING"}}}}, scenes:{type:"ARRAY", minItems:8,maxItems:12,items:{type:"OBJECT",required:["words"],properties:{words:{type:"ARRAY",items:{type:"OBJECT",required:["hi","rom"],properties:{hi:{type:"STRING"},rom:{type:"STRING"}}}},bg:{type:"STRING"},tint:{type:"STRING"},camera:{type:"STRING"},transition:{type:"STRING"},speaker:{type:"STRING"},tag:{type:"STRING"},characters:{type:"ARRAY",items:{type:"OBJECT",properties:{id:{type:"STRING"},slot:{type:"STRING"},emotion:{type:"STRING"},action:{type:"STRING"},speaking:{type:"BOOLEAN"}}}},props:{type:"ARRAY",items:{type:"OBJECT",properties:{icon:{type:"STRING"},word_index:{type:"INTEGER"},slot:{type:"STRING"}}}},sfx:{type:"ARRAY",items:{type:"OBJECT",properties:{name:{type:"STRING"},word_index:{type:"INTEGER"}}}}}}}, ...Object.fromEntries(["youtube_title","hook_text","hook_small","badge_text","description","topic_key","topic_summary","category","fact_note","cta_text","music_mood"].map(k=>[k,{type:"STRING"}])), hashtags:{type:"ARRAY",items:{type:"STRING"}} } } },
     }),
   });
   if (data.promptFeedback?.blockReason) throw new Error(`Gemini blocked the prompt: ${data.promptFeedback.blockReason}`);
@@ -71,6 +71,7 @@ export async function geminiJson(cfg: Config, system: string, user: string): Pro
           shouldRetry: (e) => e instanceof HttpError && (e.status === 429 || e.status >= 500),
         });
         if (workingModel !== model) log.info(`Gemini model in use: ${model}`);
+        parseJsonLoose(text);
         workingModel = model;
         return text;
       } catch (e) {
@@ -97,7 +98,7 @@ export function parseJsonLoose(text: string): unknown {
     return JSON.parse(t);
   } catch {
     const a = t.indexOf("{"), b = t.lastIndexOf("}");
-    if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
+    if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1).replace(/,\s*([}\]])/g, "$1"));
     throw new Error("Gemini did not return valid JSON");
   }
 }
@@ -178,8 +179,8 @@ Evergreen ideas: ${seeds.map((s) => `"${s.idea}"`).join(" | ")}
 ALREADY MADE — never repeat or closely resemble these: ${recentTitles.length ? recentTitles.map((t) => `"${t}"`).join(" | ") : "(nothing yet)"}
 ${req.feedback ? `\nIMPORTANT FIX FROM LAST ATTEMPT: ${req.feedback}\n` : ""}
 STORY RULES (format: short cartoon science explainer, like "Hichki kyun aati hai?")
-- Total narration: ${minW}–${maxW} Hindi words (≈ ${minSeconds}–${maxSeconds} seconds when spoken). Count carefully.
-- ${minScenes}–${maxScenes} scenes, each 8–16 words. Every scene is one visual moment with ONE main character (id "A") reacting to what is explained; a second character only if it helps.
+- Total narration: ${minW}–${maxW} Hindi words (≈ ${minSeconds}–${maxSeconds} seconds when spoken). Aim for 125 word pairs total. Count carefully before returning.
+- ${minScenes}–${maxScenes} scenes, aim for exactly 10 scenes, each 11–15 words except the hook. Every scene is one visual moment with ONE main character (id "A") reacting to what is explained; a second character only if it helps.
 - Scene 1 is the HOOK: the "kyun?" question in at most 9 words, curious and punchy.
 - Then: a one-line simple answer → the real mechanism in plain words with a vivid everyday comparison (use big prop icons that match the spoken words) → a surprising "did you know" fact → a fun, memorable last line (a small joke or myth-buster).
 - The explanation MUST be scientifically correct and well established; keep it simple, never invent statistics, studies or names. If a point is still debated, say so briefly or choose another topic.
@@ -240,6 +241,7 @@ export async function generateStory(req: StoryRequest): Promise<StoryResult> {
   log.info(`Story category: ${category} (avoiding recent: ${recentCats.join(", ") || "none"})`);
 
   let feedback = req.feedback;
+  const failures: string[] = [];
   let lastError = "";
   for (let attempt = 1; attempt <= cfg.gemini.maxAttempts; attempt++) {
     const { system, user } = buildPrompts({ ...req, feedback }, category);
@@ -261,7 +263,9 @@ export async function generateStory(req: StoryRequest): Promise<StoryResult> {
     } catch (e) {
       lastError = errMsg(e);
       log.warn(`Story attempt ${attempt}/${cfg.gemini.maxAttempts} rejected: ${lastError}`);
-      feedback = `${lastError} — fix this and return the full JSON again.`;
+      failures.push(lastError);
+      feedback = `${failures.slice(-4).join("; ")} — fix ALL issues and return the full JSON again.`;
+      if (workingModel) { cfg.gemini.models = [...cfg.gemini.models.filter(m => m !== workingModel), workingModel]; workingModel = undefined; }
       if (e instanceof Error && /All Gemini models failed/.test(e.message)) throw e;
     }
   }
