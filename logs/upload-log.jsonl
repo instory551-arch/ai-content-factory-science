@@ -1,1 +1,3 @@
 
+{"at":"2026-12-08T06:39:15.387Z","runId":"20261208-063735","event":"run_failed","mode":"preview","error":"Could not get a valid, non-duplicate story from Gemini after 5 attempts. Last problem: The \"hi\" fields must be written in Devanagari script (e.g. \"कहानी\"), not Roman letters."}
+{"at":"2026-12-08T06:39:15.387Z","runId":"20261208-063735","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
