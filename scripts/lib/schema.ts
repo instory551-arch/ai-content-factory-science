@@ -198,7 +198,9 @@ export function normalizeStory(raw: unknown, cfg: Config): Story {
 export function validateVisualStory(story: Story): void {
   const s = story.scenes;
   const fail = (msg: string) => { throw new Error("Storyboard quality: " + msg); };
-  if (new Set(s.map(x => x.bg)).size < 3) fail("use at least three relevant locations or cutaways");
+  // A coherent story may take place in one shop, office or cinema.
+  // Require visual variety through framing, movement and object inserts instead
+  // of forcing unrelated locations. The checks below still apply.
   if (new Set(s.map(x => x.shot)).size < 4) fail("use at least four shot types");
   if (!s.some(x => x.shot === "insert" && !x.characters.length && x.props.length && x.speaker === "narrator")) fail("include a narrated object-only insert with a prop");
   if (new Set(s.flatMap(x => x.characters.flatMap(c => [c.action, c.nextAction])).filter(a => a && a !== "idle")).size < 5) fail("use five distinct non-idle actions");
@@ -206,7 +208,7 @@ export function validateVisualStory(story: Story): void {
   if (acted.filter(x => x.characters.some(c => c.nextAction && c.nextAction !== c.action && c.actionWord !== undefined)).length < Math.ceil(acted.length / 2)) fail("give half the character scenes a timed second action");
   if (s.filter(x => x.speaker === "narrator").length < Math.ceil(s.length / 2)) fail("use off-screen narration for at least half of the scenes");
   if (s.some(x => !x.visual || (x.speaker !== "narrator" && !x.characters.some(c => c.id === x.speaker)))) fail("every scene needs a visual beat and any named speaker must be visible");
-  for (let i = 2; i < s.length; i++) for (const k of ["bg", "shot", "camera"] as const) {
+  for (let i = 2; i < s.length; i++) for (const k of ["shot", "camera"] as const) {
     if (s[i][k] === s[i-1][k] && s[i][k] === s[i-2][k]) fail(`three consecutive scenes repeat ${k}`);
   }
   const hook = s[0].words.map(w => w.rom).join(" ").toLowerCase();
