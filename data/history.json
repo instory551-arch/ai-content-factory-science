@@ -623,6 +623,43 @@
    "instagram": {
     "status": "skipped"
    }
+  },
+  {
+   "id": "20261209-040502",
+   "createdAt": "2026-12-09T04:05:02.160Z",
+   "mode": "preview",
+   "mock": false,
+   "topicKey": "curated-lift-mirror-waiting",
+   "title": "Lift Ka Anokha Ilaaj",
+   "category": "problem_solving",
+   "summary": "Fictional office story showing how perceived waiting time can be changed with mirrors.",
+   "tokens": [
+    "lift",
+    "anokha",
+    "ilaaj",
+    "fictional",
+    "office",
+    "story",
+    "showing",
+    "how",
+    "perceived",
+    "waiting",
+    "time",
+    "can",
+    "changed",
+    "with",
+    "mirrors",
+    "curated",
+    "mirror"
+   ],
+   "rendered": true,
+   "previewOk": true,
+   "youtube": {
+    "status": "skipped"
+   },
+   "instagram": {
+    "status": "skipped"
+   }
   }
  ]
 }
