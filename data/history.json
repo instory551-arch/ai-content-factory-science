@@ -660,6 +660,39 @@
    "instagram": {
     "status": "skipped"
    }
+  },
+  {
+   "id": "20261210-043139",
+   "createdAt": "2026-12-10T04:31:39.575Z",
+   "mode": "preview",
+   "mock": false,
+   "topicKey": "curated-cinema-popcorn-decoy",
+   "title": "Popcorn Ka Price Trap",
+   "category": "psychology",
+   "summary": "A fictional cinema customer illustrates decoy pricing with three popcorn prices.",
+   "tokens": [
+    "popcorn",
+    "price",
+    "trap",
+    "fictional",
+    "cinema",
+    "customer",
+    "illustrates",
+    "decoy",
+    "pricing",
+    "with",
+    "three",
+    "prices",
+    "curated"
+   ],
+   "rendered": true,
+   "previewOk": true,
+   "youtube": {
+    "status": "skipped"
+   },
+   "instagram": {
+    "status": "skipped"
+   }
   }
  ]
 }
