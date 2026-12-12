@@ -16,3 +16,5 @@
 {"at":"2026-12-10T04:33:58.463Z","runId":"20261210-043139","event":"run_finished","mode":"preview","mock":false,"title":"Popcorn Ka Price Trap","rendered":true,"previewOk":true,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
 {"at":"2026-12-11T04:23:37.760Z","runId":"20261211-042318","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: The \"hi\" fields must be written in Devanagari script (e.g. \"कहानी\"), not Roman letters."}
 {"at":"2026-12-11T04:23:37.760Z","runId":"20261211-042318","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
+{"at":"2026-12-12T04:19:46.717Z","runId":"20261212-041931","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: Storyboard quality: use at least four shot types"}
+{"at":"2026-12-12T04:19:46.717Z","runId":"20261212-041931","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
