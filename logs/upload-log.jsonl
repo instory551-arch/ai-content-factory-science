@@ -20,3 +20,4 @@
 {"at":"2026-12-12T04:19:46.717Z","runId":"20261212-041931","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
 {"at":"2026-12-13T04:36:10.570Z","runId":"20261213-043549","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: Storyboard quality: use at least four shot types"}
 {"at":"2026-12-13T04:36:10.570Z","runId":"20261213-043549","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
+{"at":"2026-12-14T04:35:02.599Z","runId":"20261214-043322","event":"run_finished","mode":"preview","mock":false,"title":"Lift ka waiting problem solved","rendered":true,"previewOk":true,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
