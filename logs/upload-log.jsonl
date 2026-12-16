@@ -23,3 +23,5 @@
 {"at":"2026-12-14T04:35:02.599Z","runId":"20261214-043322","event":"run_finished","mode":"preview","mock":false,"title":"Lift ka waiting problem solved","rendered":true,"previewOk":true,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
 {"at":"2026-12-15T04:20:30.257Z","runId":"20261215-042011","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: Storyboard quality: give half the character scenes a timed second action"}
 {"at":"2026-12-15T04:20:30.258Z","runId":"20261215-042011","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
+{"at":"2026-12-16T03:27:23.883Z","runId":"20261216-032704","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: Story has 73 words ≈ 29s of narration — too short. Target 40-60s (about 102–153 words)."}
+{"at":"2026-12-16T03:27:23.884Z","runId":"20261216-032704","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
