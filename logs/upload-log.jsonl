@@ -27,3 +27,5 @@
 {"at":"2026-12-16T03:27:23.884Z","runId":"20261216-032704","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
 {"at":"2026-12-17T03:26:35.739Z","runId":"20261217-032606","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: Storyboard quality: give half the character scenes a timed second action"}
 {"at":"2026-12-17T03:26:35.740Z","runId":"20261217-032606","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
+{"at":"2026-12-18T03:29:18.144Z","runId":"20261218-032904","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: Storyboard quality: include a narrated object-only insert with a prop"}
+{"at":"2026-12-18T03:29:18.145Z","runId":"20261218-032904","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
