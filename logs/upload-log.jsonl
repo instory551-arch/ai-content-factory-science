@@ -31,3 +31,5 @@
 {"at":"2026-12-18T03:29:18.145Z","runId":"20261218-032904","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
 {"at":"2026-12-19T03:24:21.427Z","runId":"20261219-032404","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: Storyboard quality: give half the character scenes a timed second action"}
 {"at":"2026-12-19T03:24:21.427Z","runId":"20261219-032404","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
+{"at":"2026-12-20T03:22:45.584Z","runId":"20261220-032230","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: Storyboard quality: use at least four shot types"}
+{"at":"2026-12-20T03:22:45.585Z","runId":"20261220-032230","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
