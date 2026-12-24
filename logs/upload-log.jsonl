@@ -39,3 +39,5 @@
 {"at":"2026-12-22T03:34:18.470Z","runId":"20261222-033403","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
 {"at":"2026-12-23T03:33:41.284Z","runId":"20261223-033320","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: Storyboard quality: give half the character scenes a timed second action"}
 {"at":"2026-12-23T03:33:41.284Z","runId":"20261223-033320","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
+{"at":"2026-12-24T03:35:56.420Z","runId":"20261224-033509","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: Story has 73 words ≈ 29s of narration — too short. Target 40-60s (about 102–153 words)."}
+{"at":"2026-12-24T03:35:56.420Z","runId":"20261224-033509","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
