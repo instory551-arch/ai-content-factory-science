@@ -49,3 +49,5 @@
 {"at":"2026-12-27T03:32:31.211Z","runId":"20261227-033215","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
 {"at":"2026-12-28T03:39:48.686Z","runId":"20261228-033932","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: The \"hi\" fields must be written in Devanagari script (e.g. \"कहानी\"), not Roman letters."}
 {"at":"2026-12-28T03:39:48.686Z","runId":"20261228-033932","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
+{"at":"2026-12-29T04:53:04.606Z","runId":"20261229-045212","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: Storyboard quality: give half the character scenes a timed second action"}
+{"at":"2026-12-29T04:53:04.606Z","runId":"20261229-045212","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
