@@ -55,3 +55,5 @@
 {"at":"2026-12-31T03:38:58.040Z","runId":"20261231-033622","event":"run_finished","mode":"preview","mock":false,"title":"Bina kuch banaye paise kaise kamaye","rendered":true,"previewOk":true,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
 {"at":"2027-01-01T03:40:33.731Z","runId":"20270101-034021","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: Storyboard quality: give half the character scenes a timed second action"}
 {"at":"2027-01-01T03:40:33.731Z","runId":"20270101-034021","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
+{"at":"2027-01-02T03:30:08.473Z","runId":"20270102-032950","event":"run_failed","mode":"preview","error":"No valid unused curated story remains. Gemini: duplicate (semantically close to \"Decoy Pricing Ka Asli Sach\" (cos 0.87))"}
+{"at":"2027-01-02T03:30:08.473Z","runId":"20270102-032950","event":"run_finished","mode":"preview","mock":false,"title":"","rendered":false,"previewOk":false,"youtube":{"status":"skipped"},"instagram":{"status":"skipped"}}
